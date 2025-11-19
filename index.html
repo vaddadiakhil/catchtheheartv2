@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+<meta name="description" content="A game made with love for Spoorthy">
+<title>Catch the Heart — for Spoorthy 💗</title>
+<!-- Favicon -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💗</text></svg>">
+
+<style>
+:root {
+  --bg: #fff7fb;
+  --panel: #fff;
+  --muted: #8a92a6;
+  --accent: #ff6b8a;
+  --primary: #0f1724;
+  --font-main: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+}
+
+/* Light mode background */
+body {
+  margin: 0;
+  height: 100%;
+  background: linear-gradient(180deg, #fff7fb, #f3f8ff);
+  font-family: var(--font-main);
+  overscroll-behavior: none; /* Prevents bounce on mobile */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Dark mode variables */
+body.dark {
+  --panel: #0b1722;
+  --primary: #e7f0ff;
+  --muted: #9bb0c7;
+  --bg: #07101a;
+  background: linear-gradient(180deg, #07101a, #0e1825);
+}
+
+/* Smooth theme transitions */
+body, .gameCard, .introCard, .overlayCard, .btn, .modeBtn {
+  transition: background 0.3s, color 0.3s, border-color 0.3s, transform 0.1s;
+}
+
+/* Layout wrapper */
+.wrap {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+/* Header */
+.header {
+  max-width: 640px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+/* Game Icon */
+.logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  color: #7a2b40;
+  background: linear-gradient(135deg, #fff, #ffdfe8);
+  box-shadow: 0 6px 18px rgba(15,23,36,0.06);
+  flex-shrink: 0;
+}
+
+/* Title text */
+h1 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--primary);
+  line-height: 1.3;
+}
+
+.sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Dark mode toggle button */
+.themeToggle {
+  border: 0;
+  background: transparent;
+  font-size: 22px;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 50%;
+}
+.themeToggle:hover {
+  background: rgba(0,0,0,0.05);
+}
+
+/* Main game container */
+.gameCard {
+  max-width: 640px;
+  width: 100%;
+  background: var(--panel);
+  border-radius: 16px;
+  padding: 10px;
+  box-shadow: 0 10px 30px rgba(15,23,36,0.06);
+  position: relative;
+  box-sizing: border-box;
+}
+
+/* Canvas wrapper */
+.canvasWrap {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #dff3ff, #fdf4fb);
+  /* Critical for mobile: prevents scrolling while dragging */
+  touch-action: none; 
+}
+
+/* Canvases */
+#gameCanvas, #confettiCanvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4/5; /* Keeps consistent shape */
+  display: block;
+  touch-action: none;
+}
+
+#confettiCanvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: none;
+}
+
+/* Difficulty modes row */
+.topRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 4px 12px 4px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.modes {
+  display: flex;
+  gap: 6px;
+}
+
+.modeBtn {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #eef0f5;
+  background: transparent;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+body.dark .modeBtn {
+  border-color: #1f2d3d;
+}
+
+.modeBtn.active {
+  background: linear-gradient(180deg, #fff, #f6f7fb);
+  box-shadow: 0 4px 10px rgba(15,23,36,0.06);
+  color: var(--accent);
+  border-color: transparent;
+}
+
+body.dark .modeBtn.active {
+  background: #1f2d3d;
+  color: #fff;
+}
+
+/* Score counter */
+.heartCounter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 107, 138, 0.1);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.statsCol {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* HUD */
+.hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 6px 4px 6px;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+}
+
+.btn {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 0;
+  background: linear-gradient(180deg, #fff, #f6f7fb);
+  box-shadow: 0 4px 12px rgba(15,23,36,0.06);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--primary);
+}
+
+body.dark .btn {
+  background: #1f2d3d;
+  box-shadow: none;
+  color: #fff;
+}
+
+.btn.secondary {
+  background: transparent;
+  border: 1px solid #eef0f5;
+  box-shadow: none;
+  color: var(--muted);
+}
+
+body.dark .btn.secondary {
+  border-color: #1f2d3d;
+}
+
+.btn:active {
+    transform: scale(0.95);
+}
+
+footer {
+  text-align: center;
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: 12px;
+  padding-bottom: 20px;
+}
+
+/* INTRO SCREEN */
+.introScreen {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(180deg, #fff0f7, #e7f3ff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  transition: opacity 0.6s, visibility 0.6s;
+  opacity: 1;
+  visibility: visible;
+}
+
+body.dark .introScreen {
+  background: linear-gradient(180deg, #0e1926, #182939);
+}
+
+.introScreen.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.introCard {
+  background: var(--panel);
+  padding: 32px 26px;
+  border-radius: 24px;
+  width: min(85%, 360px);
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+}
+
+body.dark .introCard {
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+
+/* Title + floating hearts */
+.introTitleWrap {
+  position: relative;
+  display: inline-block;
+  padding: 10px 0;
+}
+
+/* Gradient text for Spoorthy’s name */
+.introTitle {
+  font-size: 28px;
+  font-weight: 800;
+  margin: 0 0 10px;
+  background: linear-gradient(90deg, #ff4f78, #ff8aa6, #ffb4c8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Floating hearts */
+.floatingHearts {
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.floatingHearts span {
+  font-size: 20px;
+  opacity: 0;
+  animation: floatUp 2.6s infinite;
+}
+
+.floatingHearts span:nth-child(2) { animation-delay: 0.6s; }
+.floatingHearts span:nth-child(3) { animation-delay: 1.2s; }
+
+@keyframes floatUp {
+  0% { transform: translateY(10px); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(-25px); opacity: 0; }
+}
+
+/* Intro text */
+.introSub {
+  font-size: 15px;
+  color: var(--muted);
+  margin: 0 0 8px;
+  line-height: 1.5;
+}
+
+.introAffection {
+  font-size: 16px;
+  color: var(--accent);
+  font-weight: 600;
+  margin: 0 0 24px;
+}
+
+/* Buttons */
+.startBtn, .resumeBtn {
+  padding: 14px 32px;
+  border-radius: 14px;
+  border: 0;
+  color: white;
+  font-weight: 700;
+  font-size: 16px;
+  background: linear-gradient(180deg, #ff7f9b, #ff4f78);
+  box-shadow: 0 8px 20px rgba(255, 79, 120, 0.3);
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.startBtn:active, .resumeBtn:active {
+    transform: scale(0.95);
+}
+
+body.dark .startBtn,
+body.dark .resumeBtn {
+  background: linear-gradient(180deg, #ff8fb0, #ff4f78);
+}
+
+.introMadeBy {
+  margin-top: 24px;
+  font-size: 13px;
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+/* Pause overlay */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.25s;
+  z-index: 10;
+  padding: 20px;
+}
+
+body.dark .overlay {
+  background: rgba(7, 16, 26, 0.85);
+}
+
+.overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.overlayCard {
+  background: var(--panel);
+  padding: 30px 20px;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 18px 40px rgba(5,10,20,0.15);
+  max-width: 100%;
+  width: 100%;
+}
+
+.overlay h2 {
+    margin: 0 0 15px 0;
+    font-size: 40px;
+}
+
+#overlayText {
+    font-size: 18px;
+    color: var(--primary);
+    margin-bottom: 25px;
+    line-height: 1.5;
+    font-weight: 500;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- INTRO SCREEN -->
+<div id="introScreen" class="introScreen">
+  <div class="introCard">
+
+    <div class="introTitleWrap">
+      <h1 class="introTitle">Hi Spoorthy 👋</h1>
+      <div class="floatingHearts">
+        <span>💗</span>
+        <span>💖</span>
+        <span>💗</span>
+      </div>
+    </div>
+
+    <p class="introSub">I made this tiny little game just for you.</p>
+    <p class="introAffection">I adore you more than you think.</p>
+
+    <button id="startGameBtn" class="startBtn">Start Game</button>
+    <p class="introMadeBy">Made by Akhil 💗</p>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="wrap">
+
+  <div class="header">
+    <div class="logo">♥</div>
+
+    <div style="flex:1">
+      <h1>Catch the Heart<br>for Spoorthy 💗</h1>
+      <p class="sub">Catch hearts to collect affection.</p>
+    </div>
+
+    <button id="themeToggle" class="themeToggle" aria-label="Toggle Dark Mode">🌙</button>
+  </div>
+
+
+  <div class="gameCard">
+
+    <div class="topRow">
+      <div class="modes">
+        <button class="modeBtn" id="easyBtn">Easy</button>
+        <button class="modeBtn" id="mediumBtn">Medium</button>
+        <button class="modeBtn" id="hardBtn">Hard</button>
+      </div>
+
+      <div class="statsCol">
+        <div class="heartCounter">💗 <span id="score">0</span></div>
+        <div class="small" id="bestScoreLabel">Best: 0</div>
+      </div>
+    </div>
+
+
+    <div class="canvasWrap">
+
+      <!-- GAME CANVAS -->
+      <canvas id="gameCanvas" width="800" height="1000"></canvas>
+      <canvas id="confettiCanvas" width="800" height="1000"></canvas>
+
+      <!-- PAUSE OVERLAY -->
+      <div class="overlay" id="pauseOverlay">
+        <div class="overlayCard">
+          <h2>💗</h2>
+          <p id="overlayText"></p>
+          <button id="resumeBtn" class="resumeBtn">Collect & Resume</button>
+        </div>
+      </div>
+
+    </div>
+
+
+    <div class="hud">
+      <div class="small">Slide to move</div>
+      <div class="controls">
+        <button id="pauseBtn" class="btn secondary">Pause</button>
+        <button id="restartBtn" class="btn">Restart</button>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>Made with tiny affection. 💗</footer>
+
+</div>
+
+<script>
+/* -----------------------------------------
+   DARK MODE TOGGLE
+------------------------------------------ */
+const themeToggle = document.getElementById("themeToggle");
+if (localStorage.getItem("theme") === "dark") {
+  document.body.classList.add("dark");
+  themeToggle.textContent = "☀️";
+}
+
+themeToggle.onclick = () => {
+  document.body.classList.toggle("dark");
+  const dark = document.body.classList.contains("dark");
+  themeToggle.textContent = dark ? "☀️" : "🌙";
+  localStorage.setItem("theme", dark ? "dark" : "light");
+};
+
+
+/* -----------------------------------------
+   INTRO SCREEN HANDLER
+------------------------------------------ */
+document.getElementById("startGameBtn").onclick = () => {
+  document.getElementById("introScreen").classList.add("hidden");
+  
+  // Reset timers to ensure hearts spawn immediately and smoothly
+  lastTime = performance.now();
+  lastSpawn = 0; 
+  
+  requestAnimationFrame(gameLoop);
+};
+
+
+/* -----------------------------------------
+   CANVAS INITIALIZATION
+------------------------------------------ */
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const confettiCanvas = document.getElementById("confettiCanvas");
+const confettiCtx = confettiCanvas.getContext("2d");
+
+/* -----------------------------------------
+   PLAYER SETUP (Moved up to avoid ReferenceError)
+------------------------------------------ */
+const player = { x: 150, y: 0, r: 26 };
+
+function initPlayer() {
+  const rect = canvas.getBoundingClientRect();
+  player.x = rect.width / 2;
+  player.y = rect.height - 80;
+}
+
+// Better resolution handling
+function resizeCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  
+  ctx.scale(dpr, dpr);
+  
+  confettiCanvas.width = rect.width * dpr;
+  confettiCanvas.height = rect.height * dpr;
+  confettiCtx.scale(dpr, dpr);
+  
+  // Re-position player on resize
+  player.y = rect.height - 80;
+}
+// Initial call
+resizeCanvas();
+initPlayer();
+
+// Debounced resize
+let resizeTimeout;
+window.addEventListener("resize", () => {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(resizeCanvas, 100);
+});
+
+
+/* -----------------------------------------
+   DIFFICULTY SETTINGS
+------------------------------------------ */
+const MODES = {
+  easy: {
+    spawn: 1700,     
+    min: 150,         // pixels per second
+    max: 250,
+    size: 44
+  },
+  medium: {
+    spawn: 1100,
+    min: 250,
+    max: 400,
+    size: 38
+  },
+  hard: {
+    spawn: 750,
+    min: 400,
+    max: 600,
+    size: 32
+  }
+};
+
+
+/* -----------------------------------------
+   COMPLIMENT LINES
+------------------------------------------ */
+const LINES = [
+  "You have the most beautiful eyes",
+  "Seeing you excited is my tiny daily high.",
+  "Your confidence is so attractive",
+  "The way you look at me makes me melt",
+  "You're a goddess that needs to be worshipped",
+  "Your laugh is my favourite background music",
+  "You, your personality and body are some things to die for",
+  "I love the way you tease me and take control.",
+  "I like the way you get playful and bold with me.",
+  "The way you talk to me sometimes? It gets to me in the best way.",
+  "You make everything so effortless",
+  "You have this spark in your eyes that makes everything else fade out.",
+  "Every time you smile, it feels like the world shifts a little.",
+  "You look at me like I’m something special — and I feel it.",
+  "Your energy pulls me in every single time.",
+  "There’s something magnetic about you that I can’t ignore.",
+  "You being you is honestly more than enough.",
+  "You make confidence look effortless.",
+  "You have this playful chaos that I can’t get enough of.",
+  "Every time you get excited, it makes my day ten times brighter.",
+  "Your presence alone changes the entire vibe of the room.",
+  "You have this way of making me feel chosen.",
+  "You’re the kind of beautiful that makes people pause for a second.",
+  "When you talk, I forget to think.",
+  "You make connection feel natural — like it’s supposed to be easy.",
+  "You don’t even try, and you still leave an impression.",
+  "I admire the way you hold yourself — grounded but powerful.",
+  "You make the little things feel like they matter.",
+  "Talking to you feels like something I could do for hours.",
+  "You bring out a version of me that I actually like.",
+  "There’s something dangerously charming about you.",
+  "You’re the kind of person people remember.",
+  "You have this warm, soft chaos that I’m kinda addicted to.",
+  "Every time you laugh, I catch myself smiling too.",
+  "The way you express yourself is honestly beautiful.",
+  "When you get passionate about something, it’s my favourite thing."
+];
+
+/* -----------------------------------------
+   NON-REPEATING COMPLIMENT SYSTEM
+------------------------------------------ */
+let recentLines = [];
+function pickUniqueLine() {
+  const available = LINES.filter(l => !recentLines.includes(l));
+
+  if (available.length === 0) {
+    recentLines = [];
+    return pickUniqueLine();
+  }
+
+  const chosen = available[Math.floor(Math.random() * available.length)];
+
+  recentLines.push(chosen);
+  if (recentLines.length > 8) recentLines.shift();
+
+  return chosen;
+}
+
+
+/* -----------------------------------------
+   MODE APPLICATION
+------------------------------------------ */
+let savedMode = localStorage.getItem("mode");
+const VALID_MODES = ["easy", "medium", "hard"];
+// Validate mode to prevent crashes if localStorage is corrupted
+let mode = VALID_MODES.includes(savedMode) ? savedMode : "medium";
+
+const easyBtn = document.getElementById("easyBtn");
+const mediumBtn = document.getElementById("mediumBtn");
+const hardBtn   = document.getElementById("hardBtn");
+
+function applyMode(m) {
+  mode = m;
+  localStorage.setItem("mode", m);
+
+  easyBtn.classList.toggle("active", m === "easy");
+  mediumBtn.classList.toggle("active", m === "medium");
+  hardBtn.classList.toggle("active", m === "hard");
+}
+
+applyMode(mode);
+easyBtn.onclick   = () => applyMode("easy");
+mediumBtn.onclick = () => applyMode("medium");
+hardBtn.onclick   = () => applyMode("hard");
+
+
+/* -----------------------------------------
+   GAME STATE VARIABLES
+------------------------------------------ */
+let hearts = [];
+let confetti = [];
+
+let lastSpawn = 0;
+let lastTime = 0;
+
+let running = true;
+let pausedCatch = false;
+let manuallyPaused = false;
+
+let score = 0;
+let best = Number(localStorage.getItem("bestScore") || 0);
+
+const scoreEl = document.getElementById("score");
+const bestScoreLabel = document.getElementById("bestScoreLabel");
+bestScoreLabel.textContent = "Best: " + best;
+
+
+/* -----------------------------------------
+   HEART SPAWNING
+------------------------------------------ */
+function rand(min, max) {
+  return Math.random() * (max - min) + min;
+}
+
+function spawnHeart() {
+  const rect = canvas.getBoundingClientRect();
+  
+  // Safety check: ensure mode exists, fallback to medium
+  const currentMode = MODES[mode] || MODES["medium"];
+  const size = currentMode.size * rand(0.85, 1.05);
+  
+  hearts.push({
+    x: rand(30, rect.width - 30),
+    y: -30,
+    // Store speed in pixels per second
+    vy: rand(currentMode.min, currentMode.max),
+    size: size,
+    caught: false
+  });
+}
+
+function isCaught(h) {
+  // Simple circle collision
+  const dx = h.x - player.x;
+  const dy = h.y - player.y;
+  // Hitbox slightly larger than visual
+  const distance = Math.sqrt(dx*dx + dy*dy);
+  return distance < (40 + h.size/2); 
+}
+
+
+/* -----------------------------------------
+   CONFETTI SYSTEM
+------------------------------------------ */
+function spawnConfetti() {
+  confetti = [];
+
+  const rect = canvas.getBoundingClientRect();
+  const cx = rect.width / 2;
+  const cy = rect.height / 2;
+
+  const colors = ['#ff6b8a','#ffd166','#4dd0e1','#9b8cff','#ff9fb2'];
+
+  for (let i = 0; i < 80; i++) {
+    const angle = rand(0, Math.PI * 2);
+    const speed = rand(2, 7);
+
+    confetti.push({
+      x: cx,
+      y: cy,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      size: rand(4, 8),
+      color: colors[Math.floor(Math.random() * colors.length)],
+      life: 120,
+      decay: rand(0.95, 0.98)
+    });
+  }
+}
+
+function drawConfetti() {
+  confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+  confetti.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vx *= p.decay;
+    p.vy *= p.decay;
+    p.vy += 0.15; // gravity
+    p.life--;
+
+    confettiCtx.fillStyle = p.color;
+    confettiCtx.fillRect(p.x, p.y, p.size, p.size);
+  });
+
+  confetti = confetti.filter(p => p.life > 0);
+}
+
+
+/* -----------------------------------------
+   OVERLAY (pause on catch)
+------------------------------------------ */
+const pauseOverlay = document.getElementById("pauseOverlay");
+const overlayText  = document.getElementById("overlayText");
+
+function showOverlay(text) {
+  overlayText.textContent = text;
+  pauseOverlay.classList.add("show");
+  confettiCanvas.style.display = "block";
+}
+
+function hideOverlay() {
+  pauseOverlay.classList.remove("show");
+  confettiCanvas.style.display = "none";
+  confetti = [];
+}
+
+
+/* -----------------------------------------
+   DRAW FUNCTIONS
+------------------------------------------ */
+function drawHeart(h) {
+  ctx.font = `${h.size}px system-ui`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("💗", h.x, h.y);
+}
+
+function drawPlayer() {
+  ctx.save();
+  
+  // Draw Paddle Shadow
+  ctx.fillStyle = "rgba(100,100,100,0.15)";
+  
+  const w = 80;
+  const h = 46;
+  const x = player.x - w/2;
+  const y = player.y - h/2;
+
+  // Draw Paddle Base
+  ctx.fillStyle = "#fff";
+  if (document.body.classList.contains('dark')) ctx.fillStyle = "#2c3e50";
+  
+  ctx.shadowColor = "rgba(0,0,0,0.1)";
+  ctx.shadowBlur = 10;
+  
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 16);
+  ctx.fill();
+  
+  // Draw Heart on Paddle
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = "#ff6b8a";
+  ctx.font = "24px system-ui";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("💗", player.x, player.y + 2);
+
+  ctx.restore();
+}
+
+
+/* -----------------------------------------
+   MAIN GAME LOOP
+------------------------------------------ */
+function gameLoop(timestamp) {
+  requestAnimationFrame(gameLoop);
+
+  if (!lastTime) lastTime = timestamp;
+  // Cap dt to prevent jumps after tab switching/pausing
+  const dt = Math.min((timestamp - lastTime) / 1000, 0.1); 
+  lastTime = timestamp;
+
+  if (!running || pausedCatch || manuallyPaused) {
+    if (pausedCatch) drawConfetti();
+    return;
+  }
+
+  // Spawning Logic: Safety check for mode
+  const currentMode = MODES[mode] || MODES["medium"];
+  
+  if (timestamp - lastSpawn > currentMode.spawn) {
+    spawnHeart();
+    lastSpawn = timestamp;
+  }
+
+  const rect = canvas.getBoundingClientRect();
+  ctx.clearRect(0, 0, rect.width, rect.height);
+
+  // Update Hearts
+  hearts = hearts.filter(h => {
+    // Move based on time (frame-rate independent)
+    h.y += h.vy * dt;
+
+    // Collision Check
+    if (!h.caught && isCaught(h)) {
+      h.caught = true;
+      score++;
+      scoreEl.textContent = score;
+
+      if (score > best) {
+        best = score;
+        localStorage.setItem("bestScore", best);
+        bestScoreLabel.textContent = "Best: " + best;
+      }
+
+      pausedCatch = true;
+      
+      if (score % 5 === 0 || score === 1) spawnConfetti();
+      
+      showOverlay(pickUniqueLine());
+      return false; // Remove from array
+    }
+
+    drawHeart(h);
+
+    // Remove if off screen
+    return h.y < rect.height + 50;
+  });
+
+  drawPlayer();
+}
+
+
+/* -----------------------------------------
+   PLAYER INPUT (touch / drag)
+------------------------------------------ */
+let dragging = false;
+
+// Mouse
+canvas.addEventListener("mousedown", e => {
+  dragging = true;
+  movePlayer(e.clientX);
+});
+window.addEventListener("mousemove", e => {
+  if (dragging) movePlayer(e.clientX);
+});
+window.addEventListener("mouseup", () => dragging = false);
+
+// Touch
+canvas.addEventListener("touchstart", e => {
+  dragging = true;
+  movePlayer(e.touches[0].clientX);
+}, {passive: false});
+
+canvas.addEventListener("touchmove", e => {
+  if (dragging) {
+      e.preventDefault(); // Prevent scrolling
+      movePlayer(e.touches[0].clientX);
+  }
+}, {passive: false});
+
+canvas.addEventListener("touchend", () => dragging = false);
+
+function movePlayer(clientX) {
+  const rect = canvas.getBoundingClientRect();
+  const x = clientX - rect.left;
+  // Clamp to screen
+  player.x = Math.max(40, Math.min(x, rect.width - 40));
+}
+
+
+/* -----------------------------------------
+   BUTTON CONTROLS
+------------------------------------------ */
+const resumeBtn  = document.getElementById("resumeBtn");
+const pauseBtn   = document.getElementById("pauseBtn");
+const restartBtn = document.getElementById("restartBtn");
+
+resumeBtn.onclick = () => {
+  pausedCatch = false;
+  hideOverlay();
+  running = true;
+  lastTime = performance.now(); // Reset timer to prevent jump
+};
+
+pauseBtn.onclick = () => {
+  if (pausedCatch) return;
+  manuallyPaused = !manuallyPaused;
+  pauseBtn.textContent = manuallyPaused ? "Resume" : "Pause";
+  
+  if(!manuallyPaused) lastTime = performance.now();
+};
+
+restartBtn.onclick = () => {
+  hearts = [];
+  score = 0;
+  scoreEl.textContent = 0;
+
+  running = true;
+  pausedCatch = false;
+  manuallyPaused = false;
+  pauseBtn.textContent = "Pause";
+  
+  hideOverlay();
+  lastTime = performance.now();
+  lastSpawn = 0;
+};
+</script>
+
+</body>
+</html>
